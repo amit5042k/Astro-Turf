@@ -13,6 +13,10 @@ English and Hindi. No build step, no backend, works offline.
 - **Free Kundli**: Lagna, Moon sign, birth nakshatra, North-Indian lagna chart, planetary positions table.
   "Save as my Lagna" personalises the home screen.
 - **Panchang**: tithi, nakshatra, yoga, karana, vara, sunrise/sunset and Rahu Kaal for Indian cities.
+- **Chat (registered users)**: sign up / sign in, then type prompts in the Chat tab. Each user's chat is saved as a
+  plain text file named after their username in a folder on the desktop: `~/Desktop/AstroTurf-Chats/<username>.txt`.
+  Any change made to that file outside the app (e.g. an astrologer typing a reply into it in Notepad) is pushed back
+  into that user's open chat history straight away. Needs `node server.js` (below).
 
 ## How the weekly prediction is calculated
 Planet positions are computed in the app (`js/astro.js`): Meeus series for Sun and Moon, JPL Keplerian elements
@@ -23,13 +27,19 @@ gives the day-by-day guide. Text comes from bilingual templates in `js/i18n.js`.
 
 ## Run
 ```bash
-python3 -m http.server 8000   # then open http://localhost:8000
+node server.js   # then open http://localhost:8000
 ```
-(ES modules need http://, not file://.) Deploy as-is to GitHub Pages, Netlify, etc.
+This serves the app and runs the chat. Chat files go to `~/Desktop/AstroTurf-Chats/`; set `CHAT_DIR` to use another
+folder and `PORT` for another port. Passwords are stored hashed (scrypt) in `.users.json` in that folder.
+The server listens on localhost only. In the chat file each message starts with a line like
+`[2026-12-01 14:05:09] username: text`; lines without that header continue the previous message.
+
+Without the chat, the rest of the app is static and can be deployed as-is to GitHub Pages, Netlify, etc.
+(ES modules need http://, not file://.)
 
 ## Test
 ```bash
-node --test tests/astro.test.mjs
+node --test tests/*.mjs
 ```
 Checks ayanamsa, equinox, Makar Sankranti, the 12 Aug 2026 eclipse, 2026 slow-planet signs, ascendant = Sun at
 sunrise, Delhi sunrise time, Purnima tithi, and that every lagna's weekly reading is complete in both languages.

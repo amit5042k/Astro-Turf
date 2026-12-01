@@ -384,10 +384,98 @@ function bindEditor() {
   refresh();
 }
 
+// ---------- chat (needs server.js: files are saved on the desktop as <username>.txt) ----------
+let chatSource = null;
+let chatUser = null;
+async function apiCall(path, body) {
+  const r = await fetch(path, body === undefined ? { cache: 'no-store' }
+    : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const data = await r.json().catch(() => ({}));
+  return { ok: r.ok, status: r.status, data };
+}
+
+async function viewChat() {
+  chatUser = null;
+  let me;
+  try { me = await apiCall('api/me'); } catch { me = null; }
+  if (!me || (me.status !== 200 && me.status !== 401)) {
+    return `<h1>${t('chatTitle')}</h1><section class="card"><p>${esc(t('chatNoServer'))}</p></section>`;
+  }
+  if (me.ok) {
+    chatUser = me.data;
+    return `<h1>${t('chatTitle')}</h1>
+      <section class="card">
+        <div class="row" style="justify-content:space-between">
+          <strong>${esc(chatUser.username)}</strong>
+          <button class="btn secondary" type="button" id="chat-logout">${t('chatLogout')}</button>
+        </div>
+        <p class="muted chat-path">${t('chatSavedTo')}: <code>${esc(chatUser.file)}</code></p>
+        <div id="chat-log" class="chat-log" aria-live="polite"></div>
+        <form id="chat-form" class="chat-form">
+          <textarea name="text" placeholder="${esc(t('chatPlaceholder'))}" maxlength="4000" required></textarea>
+          <button class="btn" type="submit">${t('chatSend')}</button>
+        </form>
+      </section>`;
+  }
+  return `<h1>${t('chatTitle')}</h1>
+    <section class="card"><h2>${t('chatSignIn')}</h2><p class="muted">${esc(t('chatHelp'))}</p>
+    <form id="auth-form"><div class="fields">
+      <label>${t('chatUsername')}<input name="username" autocomplete="username" required pattern="[A-Za-z0-9_\\-]{3,32}"></label>
+      <label>${t('chatPassword')}<input name="password" type="password" autocomplete="current-password" required minlength="6"></label>
+    </div>
+    <p id="auth-err" class="muted" role="alert"></p>
+    <div class="row">
+      <button class="btn" type="submit" value="login">${t('chatLogin')}</button>
+      <button class="btn secondary" type="submit" value="register">${t('chatRegister')}</button>
+    </div></form></section>`;
+}
+
+function bindChat() {
+  const auth = $('#auth-form');
+  if (auth) {
+    auth.onsubmit = async (e) => {
+      e.preventDefault();
+      const mode = e.submitter?.value === 'register' ? 'register' : 'login';
+      const r = await apiCall(`api/${mode}`, { username: auth.username.value, password: auth.password.value });
+      if (r.ok) render(); else $('#auth-err').textContent = r.data.error || 'Error';
+    };
+    return;
+  }
+  if (!chatUser) return;
+  const log = $('#chat-log');
+  const notices = [];
+  const show = (messages) => {
+    const items = messages.map((m) => {
+      const cls = m.author === chatUser.username ? 'me' : (m.author === 'system' || m.author === 'file' ? 'system' : '');
+      return `<div class="msg ${cls}"><span class="meta">${esc(m.author)}${m.time ? ` · ${esc(m.time)}` : ''}</span>${esc(m.text)}</div>`;
+    });
+    log.innerHTML = (items.join('') || `<p class="muted">${esc(t('chatEmpty'))}</p>`)
+      + notices.map((n) => `<div class="msg system">${esc(n)}</div>`).join('');
+    log.scrollTop = log.scrollHeight;
+  };
+  apiCall('api/chat').then((r) => r.ok && show(r.data.messages));
+  chatSource = new EventSource('api/chat/stream');
+  chatSource.onmessage = (ev) => {
+    const p = JSON.parse(ev.data);
+    if (p.type === 'file-updated') { notices.push(`${p.at} — ${t('chatFileUpdated')}`); toast(t('chatFileUpdated')); }
+    show(p.messages);
+  };
+  const f = $('#chat-form');
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    const text = f.text.value.trim();
+    if (!text) return;
+    const r = await apiCall('api/chat', { text });
+    if (r.ok) { f.text.value = ''; show(r.data.messages); } else toast(r.data.error || 'Error');
+  };
+  f.text.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); f.requestSubmit(); } };
+  $('#chat-logout').onclick = async () => { await apiCall('api/logout', {}); render(); };
+}
+
 // ---------- router ----------
 const ROUTES = {
   home: [viewHome, null], weekly: [viewWeekly, bindWeekly], kundli: [viewKundli, bindKundli],
-  panchang: [viewPanchang, bindPanchang], editor: [viewEditor, bindEditor],
+  panchang: [viewPanchang, bindPanchang], editor: [viewEditor, bindEditor], chat: [viewChat, bindChat],
 };
 
 async function render() {
@@ -396,6 +484,7 @@ async function render() {
   const params = parts.slice(1);
   const [view, bind] = ROUTES[name];
   const main = $('#view');
+  if (chatSource) { chatSource.close(); chatSource = null; }
   main.innerHTML = await view(params);
   if (bind) bind(params);
   document.querySelectorAll('[data-route]').forEach((a) => a.classList.toggle('active', a.dataset.route === name));

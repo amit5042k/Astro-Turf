@@ -92,6 +92,12 @@ export const UI = {
     disclaimer: 'Astrology is a traditional belief system. Predictions here are generated from planetary positions for guidance and entertainment and are not professional advice.',
     quickWeekly: 'This week for every Lagna', panchangToday: 'Today’s Panchang', findLagna: 'Find my Lagna', open: 'Open',
     install: 'Install app', language: 'हिन्दी', stars: 'Rating', week_of: 'Week', days: 'Days', moonHouse: 'Moon in house',
+    navChat: 'Chat', chatTitle: 'Chat', chatSignIn: 'Sign in to chat', chatRegister: 'Register', chatLogin: 'Sign in',
+    chatUsername: 'Username', chatPassword: 'Password', chatLogout: 'Sign out', chatSend: 'Send',
+    chatPlaceholder: 'Type your prompt…', chatSavedTo: 'Saved to', chatEmpty: 'No messages yet. Your prompts are saved to a file named after your username.',
+    chatFileUpdated: 'The chat file was changed outside the app — history reloaded.',
+    chatNoServer: 'Chat needs the Astro Turf server, which saves files to your desktop. Start it with: node server.js',
+    chatHelp: 'Registered users only. Each prompt is saved in a text file on your desktop named after your username. Edits made to that file are shown here.',
   },
   hi: {
     appName: 'एस्ट्रो टर्फ', tagline: 'वैदिक ज्योतिष · लग्न अनुसार साप्ताहिक राशिफल',
@@ -119,6 +125,12 @@ export const UI = {
     disclaimer: 'ज्योतिष एक पारंपरिक मान्यता है। यहाँ का भविष्यफल ग्रह स्थिति से मार्गदर्शन व मनोरंजन हेतु बनाया गया है, यह पेशेवर सलाह नहीं है।',
     quickWeekly: 'इस सप्ताह — सभी लग्न', panchangToday: 'आज का पंचांग', findLagna: 'मेरा लग्न जानें', open: 'खोलें',
     install: 'ऐप इंस्टॉल करें', language: 'English', stars: 'रेटिंग', week_of: 'सप्ताह', days: 'दिन', moonHouse: 'चंद्रमा भाव',
+    navChat: 'चैट', chatTitle: 'चैट', chatSignIn: 'चैट के लिए साइन इन करें', chatRegister: 'रजिस्टर करें', chatLogin: 'साइन इन',
+    chatUsername: 'यूज़रनेम', chatPassword: 'पासवर्ड', chatLogout: 'साइन आउट', chatSend: 'भेजें',
+    chatPlaceholder: 'अपना प्रश्न लिखें…', chatSavedTo: 'यहाँ सहेजा गया', chatEmpty: 'अभी कोई संदेश नहीं। आपके संदेश आपके यूज़रनेम वाली फ़ाइल में सहेजे जाते हैं।',
+    chatFileUpdated: 'चैट फ़ाइल ऐप के बाहर बदली गई — इतिहास दोबारा लोड हुआ।',
+    chatNoServer: 'चैट के लिए Astro Turf सर्वर चाहिए, जो फ़ाइलें आपके डेस्कटॉप पर सहेजता है। चलाएँ: node server.js',
+    chatHelp: 'केवल रजिस्टर्ड उपयोगकर्ता। हर संदेश आपके डेस्कटॉप पर आपके यूज़रनेम वाली टेक्स्ट फ़ाइल में सहेजा जाता है। उस फ़ाइल में किए बदलाव यहाँ दिखते हैं।',
   },
 };
 
