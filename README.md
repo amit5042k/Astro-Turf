@@ -46,6 +46,6 @@ sunrise, Delhi sunrise time, Purnima tithi, and that every lagna's weekly readin
 
 Astrology content is for guidance/entertainment, not professional advice.
 
-## Design Studio (separate app)
-`designer/` is a separate chat app for design clients. Your Claude Desktop (Cowork + Canva), Gemini or
-another designer answers clients' prompts with greeting card and wallpaper designs. See `designer/README.md`.
+## Design Studio
+The design chat app for clients now lives in its own repository:
+[amit5042k/ai-designer](https://github.com/amit5042k/ai-designer).
