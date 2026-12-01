@@ -45,3 +45,7 @@ Checks ayanamsa, equinox, Makar Sankranti, the 12 Aug 2026 eclipse, 2026 slow-pl
 sunrise, Delhi sunrise time, Purnima tithi, and that every lagna's weekly reading is complete in both languages.
 
 Astrology content is for guidance/entertainment, not professional advice.
+
+## Design Studio (separate app)
+`designer/` is a separate chat app for design clients. Your Claude Desktop (Cowork + Canva), Gemini or
+another designer answers clients' prompts with greeting card and wallpaper designs. See `designer/README.md`.
